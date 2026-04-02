@@ -1,0 +1,1007 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dashboard — Queiroz Associados</title>
+<link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,600;0,700;1,600&family=Syne:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+:root{
+  --v:#1C3829;--vm:#284D38;--vl:#3A6B4E;--vp:#5C9070;
+  --o:#C9961A;--ob:#E8B020;--op:#F5D980;--obg:rgba(201,150,26,.1);
+  --cr:#F4F1EA;--crd:#E8D9C4;--w:#FDFCF9;
+  --t:#1A201C;--ts:#4A5750;--sg:#6B7A72;--sl:#A4B0A8;--sp:#E2E8E4;
+  --terra:#A06830;--humor:#8B6FC0;--news:#3A6880;
+  --pa:#1C3829;--pb:#5c3d1e;--pc:#1f3d5a;--pd:#3d2a0f;--pe:#2a1a3d;
+  --shadow:0 4px 20px rgba(28,56,41,.12);
+}
+body{background:var(--cr);color:var(--t);font-family:'Syne',sans-serif;overflow-x:hidden}
+
+/* HEADER */
+header{background:var(--v);padding:clamp(28px,5vw,56px) clamp(16px,4vw,52px) clamp(24px,4vw,44px);position:relative;overflow:hidden}
+header::before{content:'';position:absolute;top:-80px;right:-80px;width:400px;height:400px;border-radius:50%;background:radial-gradient(circle,rgba(201,150,26,.12) 0%,transparent 65%);pointer-events:none}
+.h-chip{display:inline-flex;align-items:center;gap:7px;background:var(--obg);border:1px solid rgba(201,150,26,.3);border-radius:20px;padding:4px 12px;font-size:10px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--ob);margin-bottom:14px}
+header h1{font-family:'Lora',serif;font-size:clamp(26px,5vw,58px);font-weight:700;color:var(--w);line-height:1}
+header h1 em{font-style:italic;color:var(--ob)}
+header p{margin-top:12px;font-size:clamp(12px,1.5vw,13px);color:var(--sl);line-height:1.6;max-width:520px}
+.h-stats{display:flex;gap:10px;margin-top:20px;flex-wrap:wrap}
+.hstat{background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.08);border-radius:8px;padding:10px 16px;text-align:center}
+.hstat-n{font-family:'Lora',serif;font-size:clamp(20px,3vw,28px);font-weight:700;color:var(--ob);line-height:1}
+.hstat-l{font-size:9px;color:var(--sl);letter-spacing:.05em;margin-top:2px}
+
+/* MAIN TABS */
+.main-tabs{background:var(--v);border-top:1px solid rgba(255,255,255,.07);display:flex;overflow-x:auto;scrollbar-width:none;position:sticky;top:0;z-index:100}
+.main-tabs::-webkit-scrollbar{display:none}
+.mtab{padding:14px clamp(12px,2vw,20px);font-size:clamp(10px,1.5vw,12px);font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--sl);cursor:pointer;border:none;border-bottom:2px solid transparent;white-space:nowrap;background:none;font-family:'Syne',sans-serif;transition:color .2s,border-color .2s;flex-shrink:0}
+.mtab:hover{color:var(--w)}
+.mtab.active{color:var(--ob);border-bottom-color:var(--ob)}
+
+/* PANELS */
+.panel{display:none}.panel.active{display:block}
+.panel-inner{padding:clamp(20px,4vw,44px) clamp(14px,4vw,52px) 60px;max-width:1440px;margin:0 auto}
+
+/* WEEK NAV */
+.week-nav{background:var(--vm);display:flex;overflow-x:auto;scrollbar-width:none;border-bottom:1px solid rgba(255,255,255,.08)}
+.week-nav::-webkit-scrollbar{display:none}
+.wbtn{padding:11px clamp(10px,2vw,18px);font-size:10px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--sl);cursor:pointer;border:none;border-bottom:2px solid transparent;white-space:nowrap;background:none;font-family:'Syne',sans-serif;transition:color .2s,border-color .2s}
+.wbtn:hover{color:var(--w)}.wbtn.active{color:var(--ob);border-bottom-color:var(--ob)}
+.wk-panel{display:none}.wk-panel.active{display:block}
+
+/* WEEK HEADER */
+.wk-head{display:flex;align-items:flex-end;gap:14px;margin:24px 0 20px;padding-bottom:14px;border-bottom:1px solid var(--sp)}
+.wk-num{font-family:'Lora',serif;font-size:clamp(44px,8vw,72px);font-weight:700;color:var(--sp);line-height:1;flex-shrink:0}
+.wk-name{font-family:'Lora',serif;font-size:clamp(14px,2vw,20px);font-weight:600;color:var(--v)}
+.wk-sub{font-size:11px;color:var(--sg);margin-top:3px}
+
+/* DAY SECTION */
+.day-sec{margin-bottom:28px}
+.day-hd{display:flex;align-items:center;gap:10px;margin-bottom:12px;flex-wrap:wrap}
+.day-pill{background:var(--v);color:var(--w);font-size:10px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;padding:4px 12px;border-radius:20px;white-space:nowrap}
+.day-theme{font-size:11px;color:var(--sg);font-weight:500}
+.day-rule{flex:1;min-width:30px;height:1px;background:linear-gradient(to right,var(--sp),transparent)}
+
+/* STORY GRID */
+.stories-row{display:grid;grid-template-columns:repeat(auto-fill,minmax(clamp(160px,30vw,200px),1fr));gap:10px}
+
+/* STORY CARD */
+.scard{background:var(--w);border:1px solid rgba(0,0,0,.07);border-radius:12px;overflow:hidden;cursor:pointer;transition:transform .2s,box-shadow .2s,border-color .2s}
+.scard:hover{transform:translateY(-3px);box-shadow:var(--shadow);border-color:rgba(58,107,78,.3)}
+.sbar{height:4px}
+.bg-ouro{background:var(--o)}.bg-verde{background:var(--vl)}.bg-cinza{background:var(--sg)}.bg-dark{background:var(--v)}.bg-terra{background:var(--terra)}.bg-humor{background:var(--humor)}.bg-news{background:var(--news)}
+.scard-body{padding:12px 12px 10px}
+.scard-top{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:7px;gap:6px}
+.sday-n{font-family:'Lora',serif;font-size:22px;font-weight:700;color:var(--sp);line-height:1;flex-shrink:0}
+.scard-badges{display:flex;flex-direction:column;align-items:flex-end;gap:3px}
+.tbadge{font-size:8px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;padding:2px 6px;border-radius:20px;white-space:nowrap}
+.tb-v{background:rgba(58,107,78,.15);color:#2A5038}
+.tb-e{background:rgba(201,150,26,.15);color:#7A5C00}
+.tb-c{background:rgba(60,72,64,.12);color:#3A4840}
+.tb-f{background:rgba(139,111,192,.12);color:#5A3890}
+.tb-h{background:rgba(139,111,192,.18);color:#4A2880}
+.tb-n{background:rgba(58,104,128,.15);color:#1A4860}
+.tb-cta{background:var(--v);color:var(--ob)}
+.tb-r{background:rgba(58,107,78,.2);color:#1C4430}
+.fmt-badge{font-size:8px;font-weight:700;padding:2px 6px;border-radius:20px;background:var(--sp);color:var(--sg)}
+.ia-badge{font-size:8px;font-weight:700;padding:2px 6px;border-radius:20px;background:rgba(201,150,26,.2);color:#7A4800;border:1px solid rgba(201,150,26,.3)}
+.scard-title{font-size:11px;font-weight:500;line-height:1.4;color:var(--t);margin-bottom:7px;min-height:32px}
+.scard-caption{font-size:10px;color:var(--ts);font-style:italic;border-left:2px solid var(--o);padding-left:6px;margin-bottom:8px;line-height:1.45;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.scard-foot{border-top:1px solid var(--sp);padding-top:7px;display:flex;align-items:center;justify-content:space-between;gap:4px}
+.scard-el{font-size:9px;color:var(--sg);display:flex;align-items:center;gap:4px}
+.el-dot{width:5px;height:5px;border-radius:50%;background:var(--vl);flex-shrink:0}
+.scard-arr{width:16px;height:16px;border-radius:50%;background:rgba(40,77,56,.1);display:flex;align-items:center;justify-content:center;font-size:9px;color:var(--vl);flex-shrink:0}
+.scard:hover .scard-arr{background:rgba(58,107,78,.2)}
+
+/* STORY MODAL */
+.moverlay{display:none;position:fixed;inset:0;background:rgba(8,18,12,.85);z-index:400;align-items:center;justify-content:center;padding:16px;backdrop-filter:blur(6px)}
+.moverlay.open{display:flex}
+.modal{background:var(--w);border-radius:16px;width:100%;max-width:640px;max-height:90vh;overflow-y:auto;animation:mIn .25s ease}
+@keyframes mIn{from{opacity:0;transform:translateY(14px) scale(.97)}to{opacity:1;transform:none;scale:1}}
+.m-top{height:6px;border-radius:16px 16px 0 0}
+.m-hd{padding:16px 20px 12px;border-bottom:1px solid var(--sp);position:sticky;top:0;background:var(--w);z-index:1;display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.m-title{font-family:'Lora',serif;font-size:clamp(14px,2.5vw,18px);font-weight:700;color:var(--t);line-height:1.3;margin-top:6px}
+.m-close{background:var(--sp);border:none;color:var(--sg);width:28px;height:28px;border-radius:50%;cursor:pointer;font-size:13px;display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:2px;transition:background .2s}
+.m-close:hover{background:var(--sl)}
+.m-body{padding:18px 20px 24px}
+.m-sec{margin-bottom:16px}
+.m-lbl{font-size:9px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--vl);margin-bottom:6px}
+.m-text{font-size:12px;color:var(--ts);line-height:1.7}
+.m-cap{background:var(--v);border-radius:8px;padding:12px 14px;font-size:12px;color:var(--op);line-height:1.6;font-style:italic}
+.m-fmt-row{display:flex;gap:8px;flex-wrap:wrap}
+.m-fmt-pill{display:flex;align-items:center;gap:5px;background:var(--cr);border-radius:8px;padding:8px 12px;font-size:12px;color:var(--t)}
+.m-fmt-pill span:first-child{font-size:16px}
+.m-fmt-pill strong{font-size:9px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--sg);display:block;margin-bottom:1px}
+.m-fmt-pill-ia{background:rgba(201,150,26,.12);border:1px solid rgba(201,150,26,.25)}
+.m-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+@media(max-width:440px){.m-grid{grid-template-columns:1fr}}
+.m-item{background:var(--cr);border-radius:7px;padding:9px 10px}
+.m-il{font-size:8px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--sg);margin-bottom:2px}
+.m-iv{font-size:11px;color:var(--t);line-height:1.4}
+.m-cta{background:var(--v);border-radius:8px;padding:11px 14px;font-size:12px;color:var(--w);line-height:1.5;display:flex;align-items:flex-start;gap:8px}
+.m-cta-ic{color:var(--ob);flex-shrink:0}
+
+/* FEED SECTION */
+.feed-week-panel{display:none}.feed-week-panel.active{display:block}
+.videos-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(clamp(280px,40vw,360px),1fr));gap:14px}
+.vcard{background:var(--w);border:1px solid var(--crd);border-radius:13px;overflow:hidden;cursor:pointer;transition:transform .2s,box-shadow .2s}
+.vcard:hover{transform:translateY(-3px);box-shadow:var(--shadow)}
+.vcard-top{display:flex;align-items:center;gap:10px;padding:14px 16px}
+.vnum{width:34px;height:34px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:13px;flex-shrink:0;color:#fff}
+.vmeta{flex:1;min-width:0}
+.vpilar{font-size:9px;font-weight:700;letter-spacing:1.2px;text-transform:uppercase;margin-bottom:3px}
+.vtitle{font-weight:600;font-size:13px;color:var(--v);line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.vday{font-size:10px;color:var(--sg);flex-shrink:0;text-align:right}
+.vday strong{display:block;font-size:17px;font-weight:700;color:var(--v)}
+.vdiv{height:1px;background:var(--crd)}
+.vgancho{padding:10px 16px;background:var(--v);color:var(--cr);font-size:12px;font-style:italic;line-height:1.5;position:relative}
+.vgancho::before{content:'⚡ GANCHO';display:block;font-size:8px;font-style:normal;font-weight:700;letter-spacing:1.5px;color:var(--op);margin-bottom:3px}
+.vdetails{padding:14px 16px;display:none}
+.vcard.expanded .vdetails{display:block}
+.dlbl{font-size:9px;font-weight:700;letter-spacing:1.2px;text-transform:uppercase;color:var(--sg);margin-bottom:4px}
+.dtext{font-size:12px;color:var(--v);line-height:1.6;margin-bottom:12px}
+.dsteps{list-style:none;margin-bottom:12px}
+.dsteps li{font-size:12px;color:var(--v);padding:5px 0 5px 22px;position:relative;border-bottom:1px dashed var(--crd);line-height:1.5}
+.dsteps li:last-child{border-bottom:none}
+.dsteps li::before{content:attr(data-s);position:absolute;left:0;font-weight:700;font-size:9px;color:var(--o);top:6px}
+.dobj{display:inline-block;background:var(--v);color:var(--op);font-size:10px;font-weight:600;padding:4px 10px;border-radius:4px;margin-bottom:12px;letter-spacing:.3px}
+.dcta{background:linear-gradient(135deg,var(--o) 0%,#b07830 100%);border-radius:7px;padding:9px 12px;color:var(--v);font-size:12px;font-weight:600;line-height:1.5}
+.dcta::before{content:'📣 CTA';display:block;font-size:8px;letter-spacing:1.2px;margin-bottom:2px;opacity:.7}
+.vhint{text-align:center;font-size:10px;color:var(--sg);padding:8px;letter-spacing:.4px;border-top:1px solid var(--crd)}
+.vcard.expanded .vhint{color:var(--o)}
+
+/* PILARES */
+.pilares-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(clamp(260px,40vw,320px),1fr));gap:16px}
+.pcard{border-radius:12px;overflow:hidden;border:1px solid var(--crd)}
+.pcard-hd{padding:20px 22px;display:flex;align-items:center;gap:12px}
+.picon{width:42px;height:42px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0}
+.pcard-hd h3{font-family:'Lora',serif;font-size:16px;font-weight:700;color:var(--cr)}
+.pcard-hd p{font-size:11px;color:rgba(245,237,224,.6);margin-top:2px}
+.pcard-body{background:var(--cr);padding:18px 22px}
+.pcard-body p{font-size:13px;color:var(--v);line-height:1.65;margin-bottom:12px}
+.ptags{display:flex;flex-wrap:wrap;gap:5px}
+.ptag{background:var(--v);color:var(--cr);font-size:10px;font-weight:600;padding:3px 9px;border-radius:20px}
+.pa-hd{background:var(--v)}.pa-icon{background:rgba(201,150,26,.2)}
+.pb-hd{background:var(--pb)}.pb-icon{background:rgba(245,237,224,.15)}
+.pc-hd{background:var(--pc)}.pc-icon{background:rgba(61,122,71,.2)}
+.pd-hd{background:var(--pd)}.pd-icon{background:rgba(200,146,58,.2)}
+.pe-hd{background:var(--pe)}.pe-icon{background:rgba(200,146,58,.2)}
+
+/* ESTRATÉGIA */
+.strat-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(clamp(260px,40vw,300px),1fr));gap:16px;margin-bottom:28px}
+.strat-card{background:var(--w);border:1px solid var(--crd);border-radius:12px;padding:22px;position:relative;overflow:hidden}
+.strat-card::before{content:'';position:absolute;top:0;left:0;width:4px;height:100%;background:var(--o)}
+.strat-card h3{font-family:'Lora',serif;font-size:17px;color:var(--v);font-weight:700;margin-bottom:10px}
+.strat-card p{font-size:13px;color:#555;line-height:1.7}
+.strat-card ul{list-style:none;margin-top:10px}
+.strat-card ul li{font-size:12px;color:#555;padding:4px 0 4px 15px;position:relative;line-height:1.5}
+.strat-card ul li::before{content:'→';position:absolute;left:0;color:var(--o);font-weight:700}
+.insight-box{background:var(--cr);border-radius:12px;padding:24px;border-left:4px solid var(--o)}
+.insight-box h3{font-family:'Lora',serif;font-size:18px;color:var(--v);margin-bottom:12px}
+.insight-box p{font-size:13px;color:#555;line-height:1.75;margin-bottom:10px}
+
+/* SECTION TITLE */
+.sec-kicker{font-size:9px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:var(--ob);margin-bottom:5px;display:flex;align-items:center;gap:7px}
+.sec-kicker::before{content:'';width:18px;height:2px;background:var(--ob)}
+.sec-title{font-family:'Lora',serif;font-size:clamp(20px,3vw,28px);font-weight:700;color:var(--v);margin-bottom:6px}
+.sec-sub{font-size:13px;color:var(--sg);line-height:1.6;max-width:580px;margin-bottom:28px}
+
+/* LEGEND */
+.legend{background:var(--vm);padding:12px clamp(14px,4vw,52px);display:flex;gap:14px;flex-wrap:wrap;border-bottom:1px solid rgba(255,255,255,.07)}
+.leg{display:flex;align-items:center;gap:5px;font-size:10px;color:var(--sl)}
+.leg-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+
+/* FUNIL OVERVIEW */
+.funil-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-bottom:24px}
+.funil-card{background:var(--v);border-radius:10px;padding:16px;text-align:center}
+.funil-n{font-family:'Lora',serif;font-size:30px;font-weight:700;color:var(--ob);line-height:1}
+.funil-l{font-size:9px;color:var(--sl);text-transform:uppercase;letter-spacing:.05em;margin-top:2px}
+
+/* WEEK LABEL (feed) */
+.week-lbl{display:flex;align-items:center;gap:12px;margin:28px 0 16px}
+.week-lbl h3{font-family:'Lora',serif;font-size:20px;color:var(--v);font-weight:700;white-space:nowrap}
+.week-lbl::after{content:'';flex:1;height:1px;background:var(--crd)}
+.week-lbl:first-child{margin-top:0}
+
+/* COLOR HELPERS */
+.pa-c{background:var(--pa)}.pb-c{background:var(--pb)}.pc-c{background:var(--pc)}.pd-c{background:var(--pd)}.pe-c{background:var(--pe)}
+.pa-t{color:var(--pa)}.pb-t{color:var(--pb)}.pc-t{color:var(--pc)}.pd-t{color:var(--pd)}.pe-t{color:var(--pe)}
+.pa-bg{background:rgba(26,58,31,.06)}.pb-bg{background:rgba(92,61,30,.06)}.pc-bg{background:rgba(31,61,90,.06)}.pd-bg{background:rgba(61,42,15,.06)}.pe-bg{background:rgba(42,26,61,.06)}
+
+/* FOOTER */
+footer{background:var(--v);padding:20px clamp(14px,4vw,52px);display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-top:0}
+.fbrand{font-family:'Lora',serif;font-size:15px;font-weight:700;color:var(--ob)}
+.fsub{font-size:10px;color:var(--sg)}
+
+/* RESPONSIVE */
+@media(max-width:600px){
+  .stories-row{grid-template-columns:1fr 1fr}
+  .m-grid{grid-template-columns:1fr}
+  .scard-title{min-height:auto}
+  .funil-grid{grid-template-columns:repeat(2,1fr)}
+}
+@media(max-width:400px){
+  .stories-row{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="h-chip">📋 Dashboard Estratégico</div>
+  <h1>Queiroz Associados<br><em>Planejamento de Conteúdo</em></h1>
+  <p>Stories diários + vídeos de feed com propósito. Bastidores de campo, notícias, humor de filho de produtor, educação jurídica e CTAs que convertem — tudo na identidade Verde Mata.</p>
+  <div class="h-stats">
+    <div class="hstat"><div class="hstat-n">30</div><div class="hstat-l">stories / mês</div></div>
+    <div class="hstat"><div class="hstat-n">20</div><div class="hstat-l">vídeos feed</div></div>
+    <div class="hstat"><div class="hstat-n">5</div><div class="hstat-l">pilares</div></div>
+    <div class="hstat"><div class="hstat-n">7</div><div class="hstat-l">formatos stories</div></div>
+  </div>
+</header>
+
+<div class="main-tabs" id="main-tabs">
+  <button class="mtab active" data-tab="stories">📱 Stories (30 dias)</button>
+  <button class="mtab" data-tab="feed">🎬 Feed (20 vídeos)</button>
+  <button class="mtab" data-tab="pilares">🌿 Pilares</button>
+  <button class="mtab" data-tab="estrategia">🎯 Estratégia</button>
+</div>
+
+<!-- ===================== STORIES ===================== -->
+<div class="panel active" id="panel-stories">
+  <div class="legend">
+    <div class="leg"><div class="leg-dot" style="background:var(--o)"></div>Atenção/Abertura</div>
+    <div class="leg"><div class="leg-dot" style="background:var(--vl)"></div>Educação/Autoridade</div>
+    <div class="leg"><div class="leg-dot" style="background:var(--sg)"></div>Enquete/Interação</div>
+    <div class="leg"><div class="leg-dot" style="background:var(--v)"></div>CTA/Conversão</div>
+    <div class="leg"><div class="leg-dot" style="background:var(--terra)"></div>Campo/Bastidor</div>
+    <div class="leg"><div class="leg-dot" style="background:var(--humor)"></div>Humor</div>
+    <div class="leg"><div class="leg-dot" style="background:var(--news)"></div>Notícia da Semana</div>
+  </div>
+  <div class="week-nav" id="stories-week-nav"></div>
+  <div class="panel-inner" id="stories-content"></div>
+</div>
+
+<!-- ===================== FEED ===================== -->
+<div class="panel" id="panel-feed">
+  <div class="panel-inner">
+    <div class="funil-grid">
+      <div class="funil-card"><div class="funil-n">20</div><div class="funil-l">Vídeos Totais</div></div>
+      <div class="funil-card"><div class="funil-n">5</div><div class="funil-l">Por Semana</div></div>
+      <div class="funil-card"><div class="funil-n">5</div><div class="funil-l">Pilares</div></div>
+      <div class="funil-card"><div class="funil-n">45s</div><div class="funil-l">Máx. por vídeo</div></div>
+    </div>
+    <div id="feed-content"></div>
+  </div>
+</div>
+
+<!-- ===================== PILARES ===================== -->
+<div class="panel" id="panel-pilares">
+  <div class="panel-inner">
+    <div class="sec-kicker">5 Pilares de Conteúdo</div>
+    <div class="sec-title">Os pilares estratégicos do mês</div>
+    <div class="sec-sub">Cada pilar tem uma função clara no funil — do topo (awareness) ao fundo (conversão). A alternância entre pilares evita fadiga temática e garante alcance máximo.</div>
+    <div class="pilares-grid" id="pilares-content"></div>
+  </div>
+</div>
+
+<!-- ===================== ESTRATÉGIA ===================== -->
+<div class="panel" id="panel-estrategia">
+  <div class="panel-inner">
+    <div class="sec-kicker">Por trás do calendário</div>
+    <div class="sec-title">A Estratégia</div>
+    <div class="sec-sub">Mecanismos que fazem o conteúdo crescer, engajar e converter no nicho Agro.</div>
+    <div class="strat-grid" id="strat-content"></div>
+    <div class="insight-box" id="insight-box"></div>
+  </div>
+</div>
+
+<footer>
+  <div><div class="fbrand">Queiroz Associados</div><div class="fsub">Direito Agro · Proteção Patrimonial do Produtor Rural</div></div>
+  <div class="fsub" style="color:var(--sl)">Dashboard estratégico de conteúdo</div>
+</footer>
+
+<!-- STORY MODAL -->
+<div class="moverlay" id="smodal" onclick="closeSModal(event)">
+  <div class="modal">
+    <div class="m-top" id="m-bar"></div>
+    <div class="m-hd">
+      <div>
+        <span class="tbadge" id="m-badge" style="margin-bottom:4px;display:inline-block"></span>
+        <div class="m-title" id="m-title"></div>
+      </div>
+      <button class="m-close" onclick="document.getElementById('smodal').classList.remove('open')">✕</button>
+    </div>
+    <div class="m-body">
+      <div class="m-sec">
+        <div class="m-lbl">Formato & Interação</div>
+        <div class="m-fmt-row" id="m-fmt"></div>
+      </div>
+      <div class="m-sec"><div class="m-lbl">Legenda / Texto Sobreposto</div><div class="m-cap" id="m-cap"></div></div>
+      <div class="m-sec"><div class="m-lbl">Roteiro Completo</div><div class="m-text" id="m-rot"></div></div>
+      <div class="m-sec"><div class="m-lbl">Produção & Elemento IG</div><div class="m-grid" id="m-els"></div></div>
+      <div class="m-sec"><div class="m-lbl">CTA</div><div class="m-cta"><span class="m-cta-ic">▶</span><span id="m-cta"></span></div></div>
+    </div>
+  </div>
+</div>
+
+<script>
+// =================== STORIES DATA ===================
+const storyWeeks = [
+  { label:'Semana 1', sub:'Dias 1–7 · Apresentação & Presença de Campo', days:[
+    { pill:'Dia 1 · Segunda', theme:'Abertura forte — quem é o Queiroz Associados', stories:[
+      { n:'01', bar:'bg-ouro', badge:'Vídeo', bc:'tb-v', fmt:'🎬 Vídeo', ia:null,
+        title:'Quem é o Queiroz Associados',
+        caption:'"Não trabalhamos apenas com Direito Rural, nós protegemos quem move o Brasil"',
+        roteiro:'Vídeo curto de apresentação. O advogado fala sobre a origem e por que decidiu estudar Direito para proteger quem trabalha na terra. Tom: próximo, autêntico, sem terno. Frase de impacto no início: "Eu sou filho de produtor rural. E virei advogado para que nenhuma família perca o que construiu."',
+        els:[{l:'Formato',v:'Vídeo no campo ou escritório'},{l:'Roupa',v:'Casual — sem terno'},{l:'Tom',v:'Apresentação pessoal, autêntica'},{l:'Duração',v:'20–30 segundos'}],
+        cta:'↓ Amanhã: por que o inventário pode ser o maior risco da sua fazenda ↓'},
+      { n:'—', bar:'bg-cinza', badge:'Enquete', bc:'tb-e', fmt:'✍️ Texto', ia:'📊 Enquete',
+        title:'Você já pensou no que acontece com sua propriedade se você faltar?',
+        caption:'"Já pensei nisso / Prefiro não pensar"',
+        roteiro:'Enquete simples que abre o ciclo de engajamento. Fundo verde. Texto provocativo mas gentil acima da enquete. Quem responder "prefiro não pensar" → DM humanizado: "Eu entendo. Mas quando você estiver pronto, eu estou aqui."',
+        els:[{l:'Elemento IG',v:'Enquete (2 opções)'},{l:'Ação',v:'DM para quem responder "prefiro não"'},{l:'Tom',v:'Sem julgamento'},{l:'Fundo',v:'Verde mata'}],
+        cta:'DM acolhedor para quem admitiu não pensar sobre isso.'}
+    ]},
+    { pill:'Dia 2 · Terça', theme:'Urgência patrimonial', stories:[
+      { n:'02', bar:'bg-ouro', badge:'Vídeo', bc:'tb-v', fmt:'🎬 Vídeo', ia:null,
+        title:'O inventário é o sócio que você nunca escolheu',
+        caption:'"O Estado pode levar até 20% do valor da sua propriedade. Sem pedir licença."',
+        roteiro:'Vídeo direto de 20 segundos. Tom sério. "Quando você morre sem planejamento, o Estado vira sócio da sua família. O inventário pode custar até 20% do valor de tudo que você deixar. Não é exagero — é a alíquota do ITCMD em vários estados." Encerra: "Isso não é irreversível. Mas precisa ser resolvido antes de precisar."',
+        els:[{l:'Formato',v:'Vídeo câmera fixa ou selfie'},{l:'Texto sobreposto',v:'Dado de 20% em destaque'},{l:'Tom',v:'Sério, direto, sem alarmismo'},{l:'Duração',v:'20 segundos'}],
+        cta:'Próximo story: termômetro sobre a preocupação com dívida.'},
+      { n:'—', bar:'bg-cinza', badge:'Termômetro', bc:'tb-e', fmt:'✍️ Texto', ia:'📏 Termômetro',
+        title:'Termômetro: o quanto o inventário te preocupa hoje?',
+        caption:'"Arrasta e me conta a sua realidade."',
+        roteiro:'Barra deslizante do IG. Emoji 😌 no início e 😰 no final. "Sendo honesto: o quanto o risco de inventário te preocupa?" Quem marcar alto → DM: "Me conta um pouco mais. Talvez eu consiga te ajudar."',
+        els:[{l:'Elemento IG',v:'Barra deslizante (escala)'},{l:'Ação',v:'DM para quem marcar acima de 70%'},{l:'Fundo',v:'Verde profundo'},{l:'Tom',v:'Empático'}],
+        cta:'Abertura orgânica de DMs com quem marcou preocupação alta.'}
+    ]},
+    { pill:'Dia 3 · Quarta', theme:'Notícia da semana', stories:[
+      { n:'03', bar:'bg-news', badge:'Notícia', bc:'tb-n', fmt:'🔄 Repost', ia:null,
+        title:'Notícia da Semana: ITCMD ou crédito rural em pauta',
+        caption:'"O que muda na prática para quem tem terra? Eu explico."',
+        roteiro:'Repost de manchete real (ITCMD, Selic, crédito rural, reforma tributária). Sublinhar com caneta IG o dado mais importante. Texto sobreposto com a implicação prática: "O que isso significa para a sua fazenda:" e 2 linhas simples de explicação. Tom: informativo e protetor, nunca alarmista.',
+        els:[{l:'Formato',v:'Repost de manchete + texto sobreposto'},{l:'Ferramenta IG',v:'Caneta para sublinhar dado-chave'},{l:'Fonte',v:'G1 Agro, Canal Rural, Globo Rural'},{l:'Tom',v:'"Eu traduzo isso para você"'}],
+        cta:'"Salva esse story. Essa informação vai ser útil na hora que você menos espera."'}
+    ]},
+    { pill:'Dia 4 · Quinta', theme:'Humor — filho de produtor', stories:[
+      { n:'04', bar:'bg-humor', badge:'Humor', bc:'tb-h', fmt:'🎬 Vídeo', ia:null,
+        title:'Quando meu pai descobriu que eu virei advogado',
+        caption:'"Meu pai achou que eu ia plantar menos. Mas hoje eu defendo quem planta."',
+        roteiro:'Vídeo leve e descontraído. O advogado conta a reação da família quando anunciou que ia cursar Direito. Exemplo: "Meu pai olhou pra mim e perguntou: \'vai ser advogado de quem?\' Eu disse: de produtor rural. Ele não entendia muito bem o que era isso. Hoje ele é meu cliente." Tom: sorrindo, sem forçar a piada. A graça está na verdade da situação.',
+        els:[{l:'Formato',v:'Vídeo curto — selfie ou câmera fixa'},{l:'Tom',v:'Leve, genuíno, memória real'},{l:'Local',v:'Pode ser em qualquer lugar'},{l:'Duração',v:'15–25 segundos'}],
+        cta:'"Me conta nos comentários: alguém da sua família achou estranha a sua escolha de carreira?"'},
+      { n:'—', bar:'bg-humor', badge:'Humor', bc:'tb-h', fmt:'📸 Foto', ia:null,
+        title:'Duas versões do advogado: de bota para terno',
+        caption:'"No domingo ajudei plantar na terra. Na segunda um contrato de R$300 mil. A vida dupla."',
+        roteiro:'Story de texto ou foto com legenda impactante. Pode ser foto dividida: bota de borracha e gravata lado a lado. Ou simplesmente o texto como story. Humor baseado no contraste real da vida de quem nasceu no campo e foi para o Direito.',
+        els:[{l:'Formato',v:'Foto dividida ou story de texto'},{l:'Elemento',v:'Contraste visual bota vs. terno'},{l:'Tom',v:'Humor genuíno de quem viveu'},{l:'Objetivo',v:'Compartilhamento + identificação'}],
+        cta:'"Marca aquele amigo que também leva essa vida dupla."'}
+    ]},
+    { pill:'Dia 5 · Sexta', theme:'Bastidor de campo', stories:[
+      { n:'05', bar:'bg-terra', badge:'Campo', bc:'tb-f', fmt:'📸 Foto ou 🎬 Vídeo', ia:null,
+        title:'Bastidor: gravações no campo',
+        caption:'"Indo conferir um levantamento de área. O Direito no Agro acontece no chão da fazenda."',
+        roteiro:'Foto ou vídeo natural — porteira, estrada, horizonte da fazenda. Câmera natural, sem pose. Narração opcional: "Hoje é dia de campo. Porque antes de fechar um novo contrato, precisamos entender de perto o que está sendo protegido." SOMENTE postar quando houver visita real.',
+        els:[{l:'Condição',v:'SOMENTE quando houver visita real'},{l:'Formato',v:'Foto ou vídeo natural, sem pose'},{l:'Local',v:'Porteira, estrada, campo, levantamento'},{l:'Roupa',v:'Bota, boné — o que estava usando'}],
+        cta:'↓ Caixinha aberta sábado: "Sua maior dúvida sobre Holding ou Inventário?" ↓'}
+    ]},
+    { pill:'Dia 6 · Sábado', theme:'Caixinha aberta', stories:[
+      { n:'06', bar:'bg-cinza', badge:'Caixinha', bc:'tb-c', fmt:'📸 Foto ou 🎬 Vídeo', ia:'💬 Caixinha de Perguntas',
+        title:'Caixinha: qual sua maior dúvida sobre Holding ou Inventário?',
+        caption:'"Manda aqui. Respondo as melhores na terça em vídeo simples."',
+        roteiro:'Story com caixinha de perguntas do IG. Fundo escritório ou sala. Texto acima: "Sua maior dúvida sobre Holding Rural ou Inventário." Texto abaixo: "Respondo as melhores na terça. Sem juridiquês." Toda pergunta recebida é uma abertura de DM ou conteúdo futuro.',
+        els:[{l:'Elemento IG',v:'Caixinha de perguntas'},{l:'Tema',v:'Holding e Inventário'},{l:'Comprometimento',v:'Resposta em vídeo na terça'},{l:'Ação',v:'Responder DM de pergunta urgente'}],
+        cta:'Cada pergunta é uma abertura de conversa no DM.'}
+    ]},
+    { pill:'Dia 7 · Domingo', theme:'Humanização + descanso', stories:[
+      { n:'07', bar:'bg-humor', badge:'Foto', bc:'tb-f', fmt:'📸 Foto', ia:null,
+        title:'Domingo: foto do descanso — família, campo ou hobby',
+        caption:'"Descanso de quem cuida do patrimônio alheio começa por cuidar do próprio."',
+        roteiro:'Foto genuína de fim de semana. Família, churrasco, pesca, caminhada na propriedade. Sem pose, sem edição elaborada. O produtor rural confia em quem parece ser como ele. A legenda curta fecha a semana com humanidade.',
+        els:[{l:'Formato',v:'Foto pessoal natural'},{l:'Pessoas',v:'Família, amigos (com permissão)'},{l:'Edição',v:'Mínima'},{l:'Tom',v:'Grato, humano, sem venda'}],
+        cta:'Sem CTA de produto — descanso também é posicionamento.'}
+    ]}
+  ]},
+  { label:'Semana 2', sub:'Dias 8–14 · Educação & Holding Rural', days:[
+    { pill:'Dia 8 · Segunda', theme:'O que é a Holding Rural (de verdade)', stories:[
+      { n:'08', bar:'bg-verde', badge:'Educação', bc:'tb-v', fmt:'🎬 Vídeo', ia:null,
+        title:'A Holding Rural não tira sua fazenda — ela garante que sua família não vai perder',
+        caption:'"A holding não complica. Ela assegura que nenhuma dívida ou inventário vai tirar a terra."',
+        roteiro:'Vídeo educativo de 25–30 segundos. Fala direta: "Existe um medo que chega toda semana aqui: \'Se eu fizer a Holding, vou perder o controle?\' A resposta é não. A Holding é exatamente o contrário — ela é a ferramenta que impede que um inventário mal resolvido, uma dívida pessoal ou uma briga de herança tire a terra da sua família." Pausa. "Você mantém o usufruto vitalício. Mantém o controle."',
+        els:[{l:'Formato',v:'Vídeo câmera fixa, estável'},{l:'Tom',v:'Firme, educativo, tranquilizador'},{l:'Mensagem-chave',v:'Holding PROTEGE — nunca tira'},{l:'Duração',v:'25–30 segundos'}],
+        cta:'↓ Amanhã: resposta da caixinha de sábado ↓'},
+      { n:'—', bar:'bg-verde', badge:'Educação', bc:'tb-v', fmt:'🎬 Vídeo', ia:null,
+        title:'3 situações reais onde a Holding salvou uma família',
+        caption:'"3 situações reais onde a Holding fez a diferença."',
+        roteiro:'Vídeo ou texto animado. 3 bullets: 1) Inventário — impede que ITCMD e processo travem o CNPJ. 2) Dívida pessoal — a terra na Holding não responde por dívidas pessoais dos sócios. 3) Briga entre herdeiros — controle permanece centralizado.',
+        els:[{l:'Formato',v:'Vídeo ou texto em motion'},{l:'Bullets',v:'3 situações concretas'},{l:'Tom',v:'Consultivo e prático'},{l:'Objetivo',v:'Alta taxa de salvamento'}],
+        cta:'"Salva esse story. Uma dessas 3 situações vai ser real pra você um dia."'}
+    ]},
+    { pill:'Dia 9 · Terça', theme:'Resposta da caixinha', stories:[
+      { n:'09', bar:'bg-verde', badge:'Resposta', bc:'tb-r', fmt:'🎬 Vídeo', ia:null,
+        title:'Resposta da caixinha: "Meus filhos podem me tirar da fazenda se eu fizer a Holding?"',
+        caption:'"Não. Com a Holding feita certo, você mantém o usufruto vitalício e o controle de tudo."',
+        roteiro:'Começar exibindo a pergunta (screenshot ou texto digitado na tela). Depois vídeo de resposta de 25 segundos. "Essa é a pergunta que mais chega. E eu entendo o medo." Pausa. "Com a Holding estruturada corretamente, você continua morando na fazenda, tomando todas as decisões e gerindo a propriedade. O que muda: a terra deixa de estar no seu CPF e passa para o CNPJ da Holding." Final: "Seu controle não diminui. Sua proteção aumenta."',
+        els:[{l:'Formato',v:'Screenshot da pergunta + vídeo resposta'},{l:'Tom',v:'Firme e acolhedor'},{l:'Palavra-chave',v:'"Usufruto vitalício" — explicar'},{l:'Duração',v:'25–30 segundos'}],
+        cta:'"Tem mais dúvidas sobre Holding? Me manda no direct."'}
+    ]},
+    { pill:'Dia 10 · Quarta', theme:'Notícia da semana', stories:[
+      { n:'10', bar:'bg-news', badge:'Notícia', bc:'tb-n', fmt:'🔄 Repost', ia:null,
+        title:'Notícia da Semana: reforma no crédito rural ou nova alíquota',
+        caption:'"O que mudou essa semana que afeta diretamente o bolso do produtor."',
+        roteiro:'Buscar a notícia mais relevante do Agro: crédito rural, ITCMD, reforma tributária, Pronaf etc. Repost com texto sobreposto. Caneta do IG sublinhando o ponto crítico. Explicação em 2 linhas: "O que isso muda na prática para você."',
+        els:[{l:'Fonte',v:'G1 Agro, Canal Rural, Valor Econômico'},{l:'Ferramenta',v:'Caneta IG para destacar'},{l:'Explicação',v:'2 linhas de implicação prática'},{l:'Tom',v:'"Eu traduzo o jurídico para você"'}],
+        cta:'"Salva e manda pro grupo de WhatsApp da sua cooperativa."'}
+    ]},
+    { pill:'Dia 11 · Quinta', theme:'Humor — criado no campo, formado em direito', stories:[
+      { n:'11', bar:'bg-humor', badge:'Humor', bc:'tb-h', fmt:'🎬 Vídeo', ia:null,
+        title:'Quando o cliente explica o problema com termos do campo',
+        caption:'"Cliente: \'O vizinho quer pegar parte da minha terra.\' Eu: \'Isso se chama disputa de limites de propriedade.\'"',
+        roteiro:'Vídeo curto com tom de comédia situacional. Exemplo de conversa real onde o produtor usa linguagem de campo e o advogado "traduz" para o técnico. O humor vem da verdade da situação — não é piada inventada, é realidade.',
+        els:[{l:'Formato',v:'Vídeo dialogado ou só narrando'},{l:'Tom',v:'Divertido'},{l:'Identificação',v:'O produtor vai reconhecer o próprio jeito de falar'},{l:'Duração',v:'15–20 segundos'}],
+        cta:'"Manda aqui a frase mais engraçada que um cliente já te falou."'}
+    ]},
+    { pill:'Dia 12 · Sexta', theme:'Bastidor de campo', stories:[
+      { n:'12', bar:'bg-terra', badge:'Campo', bc:'tb-f', fmt:'📸 Foto ou 🎬 Vídeo', ia:null,
+        title:'Bastidor: analisando um contrato de arrendamento no escritório',
+        caption:'"Quando não tem como ir ao campo, o campo chega até mim — em forma de contrato."',
+        roteiro:'Se não houver visita de campo: foto ou vídeo de documento sendo analisado na mesa, com dados do cliente cobertos. Narração: "Esse contrato de arrendamento chegou hoje. Três cláusulas que precisam ser revisadas antes de assinar."',
+        els:[{l:'Condição',v:'Quando não houver visita real de campo'},{l:'Privacidade',v:'Dados sempre cobertos'},{l:'Tom',v:'Trabalho real, bastidor técnico'},{l:'Mensagem',v:'O campo chega ao escritório também'}],
+        cta:'↓ Fim de semana: termômetro + CTA ↓'}
+    ]},
+    { pill:'Dia 13 · Sábado', theme:'Termômetro + CTA', stories:[
+      { n:'13', bar:'bg-cinza', badge:'Termômetro', bc:'tb-e', fmt:'✍️ Texto', ia:'📏 Termômetro',
+        title:'Termômetro: o quanto o banco te preocupa hoje?',
+        caption:'"Arrasta e me conta. Sem julgamento."',
+        roteiro:'Barra deslizante. 😌 (Nada) → 😰 (Não consigo dormir). "Sendo honesto: o quanto a sua dívida bancária rural te tira o sono?" Quem marcar alto recebe DM: "Posso te ajudar a entender quais são as suas opções jurídicas. Sem compromisso."',
+        els:[{l:'Elemento IG',v:'Barra deslizante'},{l:'Ação',v:'DM para quem marcar acima de 70%'},{l:'Tom',v:'Empático'},{l:'Objetivo',v:'Abrir DMs qualificados'}],
+        cta:'DM direto para quem demonstrou preocupação alta.'},
+      { n:'—', bar:'bg-dark', badge:'CTA', bc:'tb-cta', fmt:'✍️ Texto', ia:'🌾 Reação Emoji',
+        title:'Guia gratuito: "A Holding é para mim?"',
+        caption:'"Reaja com 🌾 e eu te mando um guia rápido no direct — gratuito."',
+        roteiro:'Story escuro com texto grande e emoji de trigo. Barra de reação emoji. Para quem reagir: enviar guia simples de 1 página (PDF ou texto formatado) via DM explicando os 3 critérios para saber se a Holding é adequada.',
+        els:[{l:'Elemento IG',v:'Barra de reação emoji (🌾)'},{l:'Ação',v:'DM com guia PDF para quem reagiu'},{l:'Fundo',v:'Verde profundo, texto grande'},{l:'Urgência',v:'Opcional: "Só hoje"'}],
+        cta:'🌾 Reação → guia gratuito no direct.'}
+    ]},
+    { pill:'Dia 14 · Domingo', theme:'Reflexão semanal', stories:[
+      { n:'14', bar:'bg-humor', badge:'Foto', bc:'tb-f', fmt:'📸 Foto', ia:null,
+        title:'Domingo: memória do campo + reflexão da semana',
+        caption:'"Cresci vendo meu pai cuidar da terra. Hoje cuido de quem cuida."',
+        roteiro:'Foto pessoal com memória real. Pode ser da fazenda da família, do pai no campo, de uma foto antiga. Legenda com reflexão sobre propósito. Sem venda. Gera compartilhamento orgânico e conexão profunda com o público produtor.',
+        els:[{l:'Formato',v:'Foto pessoal ou de arquivo familiar'},{l:'Tom',v:'Nostálgico, grato, com propósito'},{l:'Sem',v:'Nenhum CTA de produto'},{l:'Objetivo',v:'Conexão emocional profunda'}],
+        cta:'Sem CTA — essa conexão vale mais que qualquer venda.'}
+    ]}
+  ]},
+  { label:'Semana 3', sub:'Dias 15–21 · Dívida Bancária & Proteção', days:[
+    { pill:'Dia 15 · Segunda', theme:'A ameaça do banco ao patrimônio', stories:[
+      { n:'15', bar:'bg-ouro', badge:'Vídeo', bc:'tb-v', fmt:'🎬 Vídeo', ia:null,
+        title:'Como o banco pode tomar sua terra sem que você perceba',
+        caption:'"Muita gente acha que só perde a terra se deixar de pagar o financiamento. Não é bem assim."',
+        roteiro:'Vídeo de 25 segundos. Tom sério e educativo. "Mesmo pagando em dia o financiamento, uma dívida pessoal sua — um cheque devolvido, uma garantia mal assinada — pode resultar em penhora da fazenda." Pausa. "Quando o patrimônio está no CPF, ele está vulnerável. A separação patrimonial é o que protege a terra."',
+        els:[{l:'Formato',v:'Vídeo câmera fixa'},{l:'Tom',v:'Educativo, sério, sem exagero'},{l:'Conceito',v:'Separação CPF × CNPJ'},{l:'Duração',v:'25 segundos'}],
+        cta:'↓ Amanhã: resposta da caixinha sobre dívida bancária ↓'}
+    ]},
+    { pill:'Dia 16 · Terça', theme:'Resposta de caixinha: dívida rural', stories:[
+      { n:'16', bar:'bg-verde', badge:'Resposta', bc:'tb-r', fmt:'🎬 Vídeo', ia:null,
+        title:'Resposta da caixinha: "Tenho dívida no banco — posso perder a fazenda?"',
+        caption:'"Depende. E essa resposta pode mudar tudo."',
+        roteiro:'Exibir a pergunta na tela. Resposta em vídeo de 30 segundos. Três cenários: 1) Dívida com garantia hipotecária da terra — risco real, mas há defesas. 2) Dívida pessoal sem garantia — a terra não responde diretamente, mas existe risco via ação judicial. 3) Terra na Holding — proteção mais robusta. Final: "Cada caso é diferente. Mas você tem mais opções do que imagina."',
+        els:[{l:'Formato',v:'Screenshot da pergunta + vídeo resposta'},{l:'Tom',v:'Técnico mas acessível'},{l:'Estrutura',v:'3 cenários práticos'},{l:'Final',v:'Esperança + convite para conversa'}],
+        cta:'"Me conta o seu caso no direct. Vejo o que é possível."'}
+    ]},
+    { pill:'Dia 17 · Quarta', theme:'Notícia da semana', stories:[
+      { n:'17', bar:'bg-news', badge:'Notícia', bc:'tb-n', fmt:'🔄 Repost', ia:null,
+        title:'Notícia da Semana: Pronaf, renegociação de dívidas ou ITCMD em alta',
+        caption:'"Isso saiu essa semana e afeta diretamente quem tem terra no Brasil."',
+        roteiro:'Repost de notícia real sobre crédito rural, Pronaf, dívida rural, tributação. Caneta sublinhar. Texto sobreposto com implicação prática em 2 linhas. Tom protetor: "Você precisa saber disso." Sempre com foco em "o que fazer com essa informação".',
+        els:[{l:'Fonte',v:'Canal Rural, CNA, Ministério da Agricultura'},{l:'Formato',v:'Repost + texto + caneta'},{l:'Implicação',v:'2 linhas práticas'},{l:'Tom',v:'Informativo e protetor'}],
+        cta:'"Salva e manda pro grupo do seu sindicato rural."'}
+    ]},
+    { pill:'Dia 18 · Quinta', theme:'Humor — quando a teoria não bate com a prática', stories:[
+      { n:'18', bar:'bg-humor', badge:'Humor', bc:'tb-h', fmt:'🎬 Vídeo', ia:null,
+        title:'Quando o cliente aparece na reunião de terno e eu conheço ele só de bota',
+        caption:'"Ele trocou a bota pelo terno para falar com o advogado. Mas eu já sei que em casa ele tá descalço."',
+        roteiro:'Vídeo leve. O advogado conta como é engraçado quando o produtor rural vem formalizado à reunião. Pode terminar com: "Pode vir de bota, sapatão ou tênis. O que importa é proteger o que você construiu."',
+        els:[{l:'Formato',v:'Vídeo selfie, descontraído'},{l:'Tom',v:'Carinhoso, não irônico'},{l:'Final',v:'Mensagem de acolhimento real'},{l:'Identificação',v:'Produtor rural vai se reconhecer'}],
+        cta:'"Manda pra aquele produtor que aparece na reunião todo enfeitado."'}
+    ]},
+    { pill:'Dia 19 · Sexta', theme:'Bastidor — análise de contrato real', stories:[
+      { n:'19', bar:'bg-terra', badge:'Campo', bc:'tb-f', fmt:'📸 Foto ou 🎬 Vídeo', ia:null,
+        title:'Bastidor: na estrada para visita de levantamento',
+        caption:'"Hoje é dia de campo. Porque entender a terra é o primeiro passo para protegê-la."',
+        roteiro:'Foto ou vídeo na estrada ou na propriedade. Natural. Sem pose. Se não houver visita: substituir por foto da janela do carro indo a uma reunião com cliente rural, ou de um mapa de propriedade sendo analisado.',
+        els:[{l:'Condição',v:'Visita real ou reunião com produtor'},{l:'Substituição',v:'Mapa ou documento rural se não houver campo'},{l:'Tom',v:'Autêntico acima de qualquer coisa'},{l:'Legenda',v:'Curta e real'}],
+        cta:'↓ Fim de semana: enquete de conversão ↓'}
+    ]},
+    { pill:'Dia 20 · Sábado', theme:'Enquete + CTA', stories:[
+      { n:'20', bar:'bg-cinza', badge:'Enquete', bc:'tb-e', fmt:'✍️ Texto', ia:'📊 Enquete',
+        title:'Enquete: você já calculou quanto custaria um inventário hoje?',
+        caption:'"Sim, já sei / Nem quero pensar nisso"',
+        roteiro:'Enquete de dois lados. Quem responder "sim" → DM consultivo. Quem responder "nem quero pensar" → DM de acolhimento. Tom: nunca pressão, sempre acolhimento.',
+        els:[{l:'Elemento IG',v:'Enquete 2 opções'},{l:'Ação opção 1',v:'DM consultivo'},{l:'Ação opção 2',v:'DM de acolhimento'},{l:'Tom',v:'Empático e respeitoso'}],
+        cta:'Qualquer resposta abre conversa no DM.'},
+      { n:'—', bar:'bg-dark', badge:'CTA', bc:'tb-cta', fmt:'✍️ Texto', ia:'🔗 Link/DM',
+        title:'CTA: quer uma análise da situação da sua propriedade?',
+        caption:'"Em 30 minutos. Eu te digo o que você precisa proteger."',
+        roteiro:'Story de fundo escuro. Texto grande e claro. "Se você chegou até aqui nessa semana, você está levando a sério a proteção do seu patrimônio." Pausa visual. "Quer uma conversa de 30 minutos para eu analisar a sua situação?" Link ou DM.',
+        els:[{l:'Formato',v:'Story de texto — fundo escuro'},{l:'Elemento IG',v:'Link ou DM'},{l:'Tom',v:'Confiante, sem pressão'},{l:'Urgência',v:'Natural — construída ao longo da semana'}],
+        cta:'Link de agendamento ou DM direto.'}
+    ]},
+    { pill:'Dia 21 · Domingo', theme:'Humanização rural', stories:[
+      { n:'21', bar:'bg-humor', badge:'Foto', bc:'tb-f', fmt:'📸 Foto', ia:null,
+        title:'Domingo rural: o dia que lembro de onde vim',
+        caption:'"Todo domingo tem um cheiro de terra. Mesmo quando estou na cidade."',
+        roteiro:'Foto pessoal com forte sentimento de raiz. Campo da família, visita à propriedade dos pais, ou lembrança de infância rural. A autenticidade dessa humanização é o que diferencia o Queiroz Associados de qualquer outro escritório.',
+        els:[{l:'Formato',v:'Foto pessoal — família ou campo'},{l:'Tom',v:'Nostálgico e com propósito'},{l:'Sem',v:'CTA de produto — puro humanização'},{l:'Objetivo',v:'Fidelização emocional do seguidor'}],
+        cta:'Sem CTA — esse story planta confiança a longo prazo.'}
+    ]}
+  ]},
+  { label:'Semana 4', sub:'Dias 22–28 · Sucessão, Legado & Conversão', days:[
+    { pill:'Dia 22 · Segunda', theme:'O custo de não planejar a sucessão', stories:[
+      { n:'22', bar:'bg-ouro', badge:'Vídeo', bc:'tb-v', fmt:'🎬 Vídeo', ia:null,
+        title:'A briga que para a colheita: quando a herança vira processo',
+        caption:'"Irmãos que não se falam podem travar o CNPJ da fazenda. E a colheita não espera."',
+        roteiro:'Vídeo de 25 segundos. "Já atendi uma família que perdeu a safra inteira por causa de uma briga de inventário entre irmãos. O CNPJ da fazenda travou no cartório. A colheita estava pronta. Mas sem o CNPJ, sem movimento." Pausa. "Não foi falta de dinheiro. Foi falta de planejamento." Final: "Isso é evitável. Com antecedência, sem correria."',
+        els:[{l:'Formato',v:'Vídeo — tom de quem viveu/atendeu'},{l:'Tom',v:'Sério, empático, real'},{l:'História',v:'Case anonimizado — zero dados identificáveis'},{l:'Duração',v:'25 segundos'}],
+        cta:'↓ Amanhã: resposta da caixinha sobre sucessão ↓'}
+    ]},
+    { pill:'Dia 23 · Terça', theme:'Resposta da caixinha: sucessão', stories:[
+      { n:'23', bar:'bg-verde', badge:'Resposta', bc:'tb-r', fmt:'🎬 Vídeo', ia:null,
+        title:'Resposta da caixinha: "Como começo a planejar a sucessão da minha fazenda?"',
+        caption:'"Três passos que todo produtor rural pode dar hoje — independente do tamanho da propriedade."',
+        roteiro:'Exibir pergunta. Vídeo de 30 segundos. Três passos simples: 1) Faça um levantamento do que você tem: terra, maquinário, dívidas, sócios. 2) Converse com todos os herdeiros — não como questão de morte, mas como planejamento. 3) Consulte um advogado especializado: testamento, doação em vida, Holding ou os três. "Quanto antes, mais barato e mais tranquilo."',
+        els:[{l:'Formato',v:'Screenshot da pergunta + vídeo resposta'},{l:'Estrutura',v:'3 passos práticos'},{l:'Tom',v:'Consultivo, direto, acessível'},{l:'Duração',v:'30 segundos'}],
+        cta:'"Se quiser dar o primeiro passo, me chama no direct."'}
+    ]},
+    { pill:'Dia 24 · Quarta', theme:'Notícia da semana', stories:[
+      { n:'24', bar:'bg-news', badge:'Notícia', bc:'tb-n', fmt:'🔄 Repost', ia:null,
+        title:'Notícia da Semana: mudanças no ITCMD ou legislação de herança rural',
+        caption:'"Essa semana o governo mexeu em algo que afeta o seu patrimônio. Vou traduzir."',
+        roteiro:'Notícia real sobre tributação de herança, legislação rural, reforma tributária ou crédito do agro. Repost com caneta e texto sobreposto. Finalizar com: "O que você pode fazer hoje com essa informação." Sempre fechar com perspectiva de ação, nunca de desamparo.',
+        els:[{l:'Fonte',v:'Valor Econômico, CNA, Globo Rural'},{l:'Foco',v:'Implicação prática para o produtor'},{l:'Tom',v:'"Você tem opções"'},{l:'Ação',v:'Sempre fechar com o que fazer'}],
+        cta:'"Salva e comenta o que achou."'}
+    ]},
+    { pill:'Dia 25 · Quinta', theme:'Humor — dois mundos em uma família', stories:[
+      { n:'25', bar:'bg-humor', badge:'Humor', bc:'tb-h', fmt:'🎬 Vídeo', ia:null,
+        title:'Quando minha mãe pergunta o que eu faço',
+        caption:'"Mãe: \'Mas você defende ladrão?\' Eu: \'Mãe, eu defendo sua terra.\'"',
+        roteiro:'Vídeo leve e carinhoso. O advogado narra a clássica situação de tentar explicar o trabalho jurídico para os pais ou avós criados no campo. Exemplos genuínos de mal-entendidos engraçados. O humor deve ser de carinho e respeito — nunca de superioridade.',
+        els:[{l:'Formato',v:'Vídeo narrativo leve'},{l:'Tom',v:'Carinhoso, nunca pejorativo'},{l:'Identificação',v:'Universal para filhos de família rural'},{l:'Objetivo',v:'Compartilhamento orgânico alto'}],
+        cta:'"Manda pra aquele familiar que ainda não entende exatamente o que você faz."'}
+    ]},
+    { pill:'Dia 26 · Sexta', theme:'Bastidor — visita à propriedade', stories:[
+      { n:'26', bar:'bg-terra', badge:'Campo', bc:'tb-f', fmt:'📸 Foto ou 🎬 Vídeo', ia:null,
+        title:'Bastidor: visita a propriedade rural para análise de documentação',
+        caption:'"Antes de qualquer estratégia jurídica, eu preciso ver a terra."',
+        roteiro:'Foto ou vídeo de visita real à propriedade de cliente. Porteira, horizonte, área demarcada. Narração: "Hoje estou aqui para entender a realidade dessa propriedade antes de propor qualquer solução jurídica." SOMENTE quando houver visita real.',
+        els:[{l:'Condição',v:'SOMENTE em visita real ao campo'},{l:'Privacidade',v:'Não identificar o cliente'},{l:'Tom',v:'Profissional + humano'},{l:'Narração',v:'Opcional — a imagem já diz muito'}],
+        cta:'↓ Sábado: prova social + CTA de encerramento ↓'}
+    ]},
+    { pill:'Dia 27 · Sábado', theme:'Prova social + CTA', stories:[
+      { n:'27', bar:'bg-verde', badge:'Repost', bc:'tb-r', fmt:'📸 Foto (print)', ia:null,
+        title:'Resultado real: depoimento de cliente produtor rural (anonimizado)',
+        caption:'"Resultado real. Cliente real. A identidade é preservada — a história não."',
+        roteiro:'Print de mensagem de WhatsApp ou DM de cliente satisfeito, com nome e foto completamente cobertos. Identificado como "Produtor rural, interior do Paraná." Sublinhar ou destacar a frase mais impactante. Sem narração elaborada — o texto do cliente fala mais que qualquer vídeo.',
+        els:[{l:'Privacidade',v:'Nome e foto sempre cobertos'},{l:'Identificação',v:'"Produtor rural, [cidade/estado]"'},{l:'Destaque',v:'Sublinhar a frase mais forte'},{l:'Tom',v:'Deixar o cliente falar'}],
+        cta:'"Esse resultado está disponível para você. Me chama."'},
+      { n:'—', bar:'bg-dark', badge:'CTA', bc:'tb-cta', fmt:'✍️ Texto', ia:'🔗 Link/DM',
+        title:'CTA final da semana: consulta estratégica',
+        caption:'"Se você chegou até aqui, você sabe que é hora de agir."',
+        roteiro:'Story de fundo escuro. Texto grande centralizado. "Você acompanhou essa semana toda sobre proteção patrimonial, holding e sucessão." Pausa. "Você sabe que você precisa disso." Pausa. "Quando você estiver pronto, eu estou aqui." Link de agendamento ou DM.',
+        els:[{l:'Formato',v:'Story texto — fundo verde profundo'},{l:'Elemento',v:'Link ou DM'},{l:'Tom',v:'Confiante e sem pressão'},{l:'Urgência',v:'Construída ao longo do mês'}],
+        cta:'Link de agendamento + DM aberto.'}
+    ]},
+    { pill:'Dia 28 · Domingo', theme:'Reflexão de fechamento', stories:[
+      { n:'28', bar:'bg-humor', badge:'Foto', bc:'tb-f', fmt:'📸 Foto', ia:null,
+        title:'Domingo de reflexão: o que me motivou essa semana',
+        caption:'"Cada caso que encerro bem é uma família que vai dormir mais tranquila."',
+        roteiro:'Foto pessoal ou reflexão escrita. Pode ser uma mensagem que chegou de um cliente, uma cena da fazenda ou uma frase na tela. Objetivo: mostrar propósito, não técnica.',
+        els:[{l:'Formato',v:'Foto pessoal ou story de texto'},{l:'Tom',v:'Reflexivo, com propósito'},{l:'Sem',v:'Nenhum CTA de produto'},{l:'Objetivo',v:'Humanização + fidelização de longo prazo'}],
+        cta:'Sem CTA — o propósito demonstrado aqui vende mais do que qualquer pitch.'}
+    ]}
+  ]},
+  { label:'Dias 29–30', sub:'Encerramento do mês', days:[
+    { pill:'Dia 29 · Segunda', theme:'Resumo do mês — o que aprendemos juntos', stories:[
+      { n:'29', bar:'bg-verde', badge:'Vídeo', bc:'tb-v', fmt:'🎬 Vídeo', ia:null,
+        title:'Resumo do mês: o que aprendemos juntos sobre proteção patrimonial',
+        caption:'"30 dias. Muita coisa dita. O resumo do que realmente importa."',
+        roteiro:'Vídeo de 30–40 segundos. Balanço humano do mês: os temas abordados, as perguntas que chegaram. "Esse mês vocês me mandaram mais de [X] perguntas. E a mais comum foi: é tarde para proteger minha propriedade?" Resposta direta: "Nunca é tarde. Mas quanto antes, mais barato e mais tranquilo."',
+        els:[{l:'Formato',v:'Vídeo selfie, tom de encerramento'},{l:'Tom',v:'Grato, reflexivo, motivador'},{l:'Dados',v:'Citar número de perguntas recebidas'},{l:'Duração',v:'30–40 segundos'}],
+        cta:'↓ Último story amanhã: caixinha do próximo mês ↓'},
+      { n:'—', bar:'bg-cinza', badge:'Enquete', bc:'tb-e', fmt:'✍️ Texto', ia:'📊 Enquete',
+        title:'Qual tema você quer que eu aborde mais no próximo mês?',
+        caption:'"Vocês escolhem. Eu preparo."',
+        roteiro:'Enquete com 4 opções: "Holding Rural / Dívida com Banco / Arrendamento / Herança e Inventário." Os resultados guiam o planejamento do próximo mês. Fecha o ciclo de participação — o seguidor é co-criador do conteúdo.',
+        els:[{l:'Elemento IG',v:'Enquete com 4 opções'},{l:'Objetivo',v:'Planejamento do próximo mês'},{l:'Tom',v:'"Você escolhe o conteúdo"'},{l:'Benefício',v:'Seguidores se sentem donos do canal'}],
+        cta:'Resultado da enquete vira planejamento do mês seguinte.'}
+    ]},
+    { pill:'Dia 30 · Terça', theme:'Caixinha do próximo mês + CTA final', stories:[
+      { n:'30', bar:'bg-dark', badge:'CTA', bc:'tb-cta', fmt:'✍️ Texto', ia:'💬 Caixinha + 🔗 Link',
+        title:'Dia 30: caixinha do próximo mês + convite final',
+        caption:'"Antes de encerrar: o que você ainda não perguntou mas precisa saber?"',
+        roteiro:'Story em dois momentos. Primeiro: caixinha aberta — "Qual pergunta sobre proteção do seu patrimônio você ainda não fez?" Segundo: texto de encerramento com fundo escuro — "30 dias. Muita conversa. Muito aprendizado." Pausa. "Se em algum momento algo aqui fez sentido para você, a porta está aberta." Link ou DM. Final: "Nos vemos no próximo mês."',
+        els:[{l:'Parte 1',v:'Caixinha de perguntas abertas'},{l:'Parte 2',v:'Texto de encerramento — fundo escuro'},{l:'Tom',v:'Encerramento com abertura — não fechamento'},{l:'CTA',v:'Link ou DM disponível'}],
+        cta:'DM aberto para todo o mês seguinte.'}
+    ]}
+  ]}
+];
+
+// =================== FEED DATA ===================
+const feedData = [
+  { week:1, n:'01', pilar:'📍 Pé no Barro', pilarClass:'pd', day:'1',dayLabel:'Seg',
+    title:'Quem protege quem alimenta o Brasil',
+    gancho:'"Você sabe o que acontece com a fazenda da sua família quando você faltar?"',
+    objetivo:'🤝 Conexão · Seguidor novo',
+    ideia:'Anderson de forma casual (polo, escritório com elemento rural ao fundo) se apresenta e explica brevemente a missão: proteger o patrimônio de quem alimenta o Brasil. Não é pitch de venda — é conexão de entrada.',
+    steps:['INÍCIO — Gancho: pergunta direta sobre o futuro da família. Corte rápido, câmera próxima.','MEIO — "Meu nome é Anderson, da Queiroz Associados. Nós cuidamos da parte que mais assusta o produtor: a parte jurídica." Mostrar escritório brevemente.','FIM — "Se você tem terra, família e patrimônio, você precisa de um advogado que entenda de campo, não só de papel. Seja bem-vindo."'],
+    cta:'Segue aqui — toda semana tem conteúdo que protege o seu.'},
+  { week:1, n:'02', pilar:'🌾 O Legado', pilarClass:'pa', day:'2',dayLabel:'Ter',
+    title:'3 meses de inventário x 3 gerações de trabalho',
+    gancho:'"3 meses de inventário podem destruir 3 gerações de trabalho. Sem exagero."',
+    objetivo:'⚡ Urgência · Salvamento · Conversão',
+    ideia:'Contraste visual: fazenda parada (silêncio, porteira fechada) x fazenda produzindo. Anderson explica, em linguagem simples, como o inventário sem planejamento pode paralisar operações, gerar disputas e resultar em venda forçada da terra.',
+    steps:['INÍCIO — Gancho bombástico + corte na fazenda parada. Silêncio dramático por 1 segundo.','MEIO — Sem planejamento, o inventário pode durar meses, travar conta bancária, paralisar crédito rural e gerar briga entre herdeiros.','FIM — "Você dedicou a vida nisso. A solução existe. A questão é: você vai esperar acontecer ou vai resolver agora?"'],
+    cta:'Salva esse vídeo e manda pro grupo da família. Pode ser o mais importante da semana.'},
+  { week:1, n:'03', pilar:'🏦 O Bolso', pilarClass:'pb', day:'3',dayLabel:'Qua',
+    title:'Notificação de leilão: O que fazer nas primeiras 24h',
+    gancho:'"Recebeu uma carta do banco sobre leilão da sua terra? Não entre em pânico. Faça isso agora."',
+    objetivo:'🔥 Urgência · Comentário · Conversão direta',
+    ideia:'Vídeo de utilidade extrema. Anderson explica o passo a passo das primeiras 24 horas após receber notificação de leilão: não assine nada, não entre em contato com o banco sem orientação jurídica, guarde todos os documentos.',
+    steps:['INÍCIO — Gancho com situação de pânico real. "Esse momento parece o fim, mas pode não ser."','MEIO — Lista: 1. Não assine nada. 2. Guarde todos os documentos. 3. Não negocie direto com o banco. 4. Busque advogado em até 24h — os prazos processuais são curtos.','FIM — "O banco não é dono da sua terra. Ele é apenas o credor. E há um caminho jurídico antes do leilão que a maioria não conhece."'],
+    cta:'Comenta "TERRA" aqui embaixo — te mando mais informações sobre o que fazer nessa situação.'},
+  { week:1, n:'04', pilar:'🏢 Empresa Rural', pilarClass:'pc', day:'4',dayLabel:'Qui',
+    title:'Sua fazenda é uma empresa, não um quintal',
+    gancho:'"Se você fatura mais de R$300 mil por ano na fazenda e ainda está no CPF, você paga muito mais imposto."',
+    objetivo:'📊 Autoridade · Compartilhamento · Lead',
+    ideia:'Comparativo direto: produtores que operam como Pessoa Física x Pessoa Jurídica. Diferença de carga tributária, exposição patrimonial e acesso a linhas de crédito.',
+    steps:['INÍCIO — Gancho com número impactante (imposto) para capturar atenção de quem já paga muito.','MEIO — "A fazenda tem maquinário, funcionários, contratos, faturamento. Isso é uma empresa. E empresa precisa de estrutura jurídica para pagar menos e arriscar menos."','FIM — 3 vantagens da PJ rural: proteção patrimonial, redução fiscal, blindagem dos ativos operacionais.'],
+    cta:'Manda esse vídeo pro teu contador. Pergunta se você deveria ter uma PJ. Você vai se surpreender.'},
+  { week:1, n:'05', pilar:'🎭 O Tradutor', pilarClass:'pe', day:'5',dayLabel:'Sex',
+    title:'Juridiquês do campo: tradução ao vivo',
+    gancho:'"O advogado disse \'ação de reintegração de posse\'. O produtor escutou: ação de reintegração de posse."',
+    objetivo:'😄 Viralização · Compartilhamento · Alcance',
+    ideia:'Formato: advogado fala o termo técnico → corte → mesmo advogado "traduzindo" em linguagem do produtor. Ex: "Liminar" = "o juiz manda parar tudo agora." "Arresto de bens" = "o juiz congela o que o devedor tem."',
+    steps:['INÍCIO — Gancho cômico: Anderson fala o termo difícil com voz "de juiz". Corte brusco.','MEIO — Ele aparece com expressão de "deixa eu traduzir" e explica 3 termos com analogias rurais.','FIM — "Juridiquês a gente traduz. A sua terra, a gente protege."'],
+    cta:'Manda pra aquele amigo produtor que nunca entendeu nada do que o advogado falou 😂'},
+  { week:2, n:'06', pilar:'🌾 O Legado', pilarClass:'pa', day:'6',dayLabel:'Seg',
+    title:'Holding Rural: o seguro que a sua terra precisa',
+    gancho:'"Você tem seguro do trator, do carro, da colheita. E da sua propriedade em caso de inventário?"',
+    objetivo:'💡 Autoridade · Salvamento · Lead qualificado',
+    ideia:'Analogia: assim como você segura o maquinário, existe um instrumento jurídico para "segurar" o patrimônio familiar contra inventário, dívidas e brigas entre herdeiros — a Holding Rural.',
+    steps:['INÍCIO — Pergunta sobre seguros + pausa. "Interessante. Você segura tudo menos o que mais importa."','MEIO — Holding Rural em 3 pontos: o que é, o que protege e por que antes de precisar.','FIM — "Não é para quem tem muito. É para quem não quer perder o que tem."'],
+    cta:'Salva esse vídeo. Quando quiser entender se faz sentido pra sua situação, é só me chamar.'},
+  { week:2, n:'07', pilar:'🏦 O Bolso', pilarClass:'pb', day:'7',dayLabel:'Ter',
+    title:'Alongamento de dívida: o direito que o banco não conta',
+    gancho:'"Você sabia que existe uma lei que obriga o banco a reestruturar sua dívida rural antes de executar sua propriedade?"',
+    objetivo:'💾 Salvamento · Conversão · Indignação saudável',
+    ideia:'Revelação de um direito que a maioria dos produtores desconhece: o alongamento de dívida rural. Explicar como funciona, quem tem direito e o que acontece quando o banco tenta executar sem oferecer essa alternativa.',
+    steps:['INÍCIO — Dado ou afirmação que gera indignação imediata.','MEIO — O que é o alongamento, quando se aplica e por que o banco raramente informa o produtor.','FIM — "O banco tem obrigações que ele prefere que você não conheça. A nossa obrigação é te contar."'],
+    cta:'Comenta "DÍVIDA" aqui se você ou alguém que você conhece está passando por isso.'},
+  { week:2, n:'08', pilar:'📍 Pé no Barro', pilarClass:'pd', day:'8',dayLabel:'Qua',
+    title:'Respondendo: "Posso perder minha terra por dívida?"',
+    gancho:'"Me perguntaram isso semana passada. A resposta não é sim nem não."',
+    objetivo:'💬 Engajamento · Conexão · Comentário',
+    ideia:'Formato Q&A direto. Anderson responde uma dúvida real de forma casual, como se estivesse conversando com o produtor pessoalmente. Naturalidade é o ponto forte desse pilar.',
+    steps:['INÍCIO — "Alguém me perguntou isso aqui nos comentários" [mostra ou cita].','MEIO — Resposta direta, linguagem simples. Usa analogia do campo para o ponto jurídico central.','FIM — "Qualquer outra dúvida, joga aqui nos comentários. Leio tudo."'],
+    cta:'Qual a sua maior dúvida sobre direito rural? Comenta aqui — próximo vídeo pode ser a sua resposta.'},
+  { week:2, n:'09', pilar:'🏢 Empresa Rural', pilarClass:'pc', day:'9',dayLabel:'Qui',
+    title:'PJ x CPF: você paga mais do que deveria',
+    gancho:'"Todo ano na declaração, seu contador trabalha. Mas ele te disse quanto você economizaria com uma holding rural?"',
+    objetivo:'📊 Autoridade · Compartilhamento · Lead',
+    ideia:'Comparativo objetivo: produtor operando como PF x produtor com estrutura PJ/holding. Diferença na exposição tributária com números exemplificativos.',
+    steps:['INÍCIO — Pergunta sobre contador + silêncio que gera reflexão.','MEIO — "Holding rural é estrutura jurídica, não contábil. Os benefícios são: [listar 3]."','FIM — "Se sua fazenda fatura mais de R$500 mil por ano, você provavelmente já deveria ter essa conversa."'],
+    cta:'Manda esse vídeo pro seu contador agora.'},
+  { week:2, n:'10', pilar:'🌾 O Legado', pilarClass:'pa', day:'10',dayLabel:'Sex',
+    title:'O Estado como sócio da sua fazenda',
+    gancho:'"Você sabia que se você falecer sem planejamento, o Estado vira sócio da sua fazenda? Não é figura de linguagem."',
+    objetivo:'⚡ Urgência · Comentário polêmico · Conversão',
+    ideia:'Explicar o ITCMD, o processo de inventário e como, sem planejamento, grande parte do patrimônio pode ser comprometida. "Em alguns estados, são até 8% do valor do patrimônio. Numa fazenda de R$5 milhões, são R$400 mil para o governo."',
+    steps:['INÍCIO — Afirmação bombástica. Pausa. "Deixa eu explicar."','MEIO — ITCMD + inventário = custos reais. Exemplo com valor concreto.','FIM — "Planejamento sucessório não é luxo. É o ato mais responsável que um pai ou mãe pode fazer."'],
+    cta:'Salva e manda pro grupo da família. Essa informação pode mudar uma decisão que a família ainda não tomou.'},
+  { week:3, n:'11', pilar:'🏦 O Bolso', pilarClass:'pb', day:'11',dayLabel:'Seg',
+    title:'Seguro agrícola: venda casada que o banco não quer que você saiba',
+    gancho:'"O banco condicionou seu financiamento à contratação de um seguro específico? Isso pode ser ilegal."',
+    objetivo:'😤 Indignação · Comentário · Compartilhamento',
+    ideia:'A prática de venda casada nos financiamentos rurais — quando o banco exige a contratação de seguros como condição para liberar o crédito. Isso é proibido pelo CDC e pode ser revertido judicialmente.',
+    steps:['INÍCIO — Pergunta direta que ativa memória ruim: "o banco te forçou a contratar algo para liberar seu crédito?"','MEIO — Definir venda casada, mostrar que é prática ilegal e explicar como buscar ressarcimento.','FIM — "Banco não é beneficente. Mas também não pode te obrigar a nada."'],
+    cta:'Comenta "BANCO" aqui se isso já aconteceu com você. A gente vai te orientar gratuitamente.'},
+  { week:3, n:'12', pilar:'🎭 O Tradutor', pilarClass:'pe', day:'12',dayLabel:'Ter',
+    title:'Contrato de boca vs. papel assinado',
+    gancho:'"\'A gente combinou assim\' não vale nada no tribunal. Sinto muito."',
+    objetivo:'😂 Identificação · Compartilhamento · Alcance',
+    ideia:'Humor: situação cômica de contrato de arrendamento "no fio do bigode" que vira processo de 10 anos. Anderson conta a saga de "Seu Zé" — não é scraxado, é o tipo de história que o produtor reconhece.',
+    steps:['INÍCIO — Gancho direto. Pausa. "Essa história todo produtor conhece alguém que viveu."','MEIO — Narrativa leve do caso genérico: custo de resolver vs. custo de um contrato bem feito.','FIM — "Contrato de boca é começo de processo de 10 anos e fim de amizade de 30."'],
+    cta:'Marca aquele amigo que ainda faz negócio no aperto de mão 😂 (com carinho, claro).'},
+  { week:3, n:'13', pilar:'🏢 Empresa Rural', pilarClass:'pc', day:'13',dayLabel:'Qua',
+    title:'Blindagem do maquinário contra dívidas trabalhistas',
+    gancho:'"Uma ação trabalhista pode penhorar o seu trator. Você sabia disso?"',
+    objetivo:'💾 Salvamento · Autoridade · Conversão',
+    ideia:'Bens operacionais (tratores, colheitadeiras, implementos) podem ser penhorados em ações trabalhistas se não protegidos por estrutura jurídica adequada. A holding ou organização empresarial protege o operacional da fazenda.',
+    steps:['INÍCIO — Dado perturbador: valor de uma colheitadeira x risco de penhora.','MEIO — Cenário: funcionário entra com processo, juiz autoriza penhora do maquinário. Colheita para. Como evitar.','FIM — "Blindagem de maquinário não é paranoia. É gestão."'],
+    cta:'Salva esse. Se você tem funcionários registrados na fazenda, esse conteúdo é direto pra você.'},
+  { week:3, n:'14', pilar:'📍 Pé no Barro', pilarClass:'pd', day:'14',dayLabel:'Qui',
+    title:'O que é "arresto de grãos" em 30 segundos',
+    gancho:'"Você vendeu a safra, o comprador sumiu e agora você quer saber o que fazer."',
+    objetivo:'💾 Salvamento · Glossário · Autoridade',
+    ideia:'Explicação simples do arresto de bens. Analogia direta: "é como mandar o juiz dar uma trava no caminhão do devedor antes que ele suma com tudo."',
+    steps:['INÍCIO — Cenário de dor real: entregou a safra e o cara sumiu.','MEIO — O que é o arresto, como funciona, qual o prazo para agir.','FIM — "Isso é um dos instrumentos mais rápidos do direito civil. Se você precisar, saberá o que pedir."'],
+    cta:'Salva esse. Você pode precisar dele um dia — ou pode salvar alguém que está precisando agora.'},
+  { week:3, n:'15', pilar:'🌾 O Legado', pilarClass:'pa', day:'15',dayLabel:'Sex',
+    title:'Herdeiro que não trabalha mas quer mandar: como resolver',
+    gancho:'"Na fazenda, todo mundo quer herdar. Mas quando chega na hora de trabalhar, metade some."',
+    objetivo:'💬 Comentário · Identificação · Conexão emocional',
+    ideia:'Conflitos familiares na gestão rural: herdeiros passivos x herdeiros operacionais. Como o planejamento societário separa a gestão da propriedade, evitando conflitos destrutivos.',
+    steps:['INÍCIO — Frase que ativa memória imediata: todo produtor conhece essa história.','MEIO — Planejamento societário separa "sócio" de "gestor". Cada um tem direito ao patrimônio, mas quem toca o negócio é definido por regra jurídica.','FIM — "Família não precisa virar sócia inimiga. Mas precisa de estrutura para não virar."'],
+    cta:'Comenta aqui: essa situação é real na sua família? (não precisa detalhar 😅)'},
+  { week:4, n:'16', pilar:'🏢 Empresa Rural', pilarClass:'pc', day:'16',dayLabel:'Seg',
+    title:'Misturou a conta da casa com a conta da colheita?',
+    gancho:'"Se você paga conta de luz da casa pelo CNPJ da fazenda, você está criando um risco jurídico."',
+    objetivo:'📊 Compartilhamento · Autoridade · Lead',
+    ideia:'A confusão patrimonial — quando pessoa física e jurídica se misturam nos registros — gera desconsideração da personalidade jurídica, permitindo que credores atinjam bens pessoais.',
+    steps:['INÍCIO — Situação cotidiana de mistura de contas + revelação do risco que ela esconde.','MEIO — "Desconsideração da personalidade jurídica" em linguagem de campo: "o juiz tira a \'casca\' da empresa e vai atrás do que é seu pessoalmente."','FIM — "Separar as contas não é burocracia. É o que mantém sua casa fora da disputa do negócio."'],
+    cta:'Manda pro seu contador e pergunta se as contas estão separadas corretamente.'},
+  { week:4, n:'17', pilar:'🏦 O Bolso', pilarClass:'pb', day:'17',dayLabel:'Ter',
+    title:'Diesel caro não é só custo: é risco jurídico',
+    gancho:'"Diesel caro não é só prejuízo no posto. Pode invalidar um contrato de safra que você já assinou."',
+    objetivo:'🌐 Relevância atual · Autoridade · Salvamento',
+    ideia:'Conectar a pauta econômica ao impacto jurídico nos contratos de entrega de safra e transporte. Cláusula de força maior, revisão contratual por onerosidade excessiva.',
+    steps:['INÍCIO — Notícia real + "Isso tem impacto jurídico que você precisa saber."','MEIO — Contratos assinados com preços defasados podem ser revistos por onerosidade excessiva. Quando e como aplicar.','FIM — "O escritório que entende de agro está de olho no mercado por você."'],
+    cta:'Salva esse. Se você tem contratos de safra assinados, talvez valha revisar antes da colheita.'},
+  { week:4, n:'18', pilar:'📍 Pé no Barro', pilarClass:'pd', day:'18',dayLabel:'Qua',
+    title:'Bastidores: como foi atender esse caso hoje',
+    gancho:'"Hoje eu atendi um produtor que estava prestes a assinar um documento que ia comprometer a propriedade por 20 anos."',
+    objetivo:'🤝 Conexão · Confiança · Prova social',
+    ideia:'Bastidores reais (sem identificar o cliente). Anderson conta brevemente um caso do dia — uma situação em que a consulta jurídica fez diferença antes que o problema acontecesse.',
+    steps:['INÍCIO — Hook de bastidor: "antes de terminar o dia, preciso contar uma coisa que aconteceu aqui."','MEIO — Narrativa do caso (sem nomes). O que o cliente estava prestes a fazer e como a orientação evitou o problema.','FIM — "Isso acontece todos os dias. Um documento mal interpretado pode custar anos de trabalho."'],
+    cta:'Se você também tem um documento pra revisar antes de assinar, me chama.'},
+  { week:4, n:'19', pilar:'🎭 O Tradutor', pilarClass:'pe', day:'19',dayLabel:'Qui',
+    title:'Arrendamento no fio do bigode',
+    gancho:'"\'A gente é conhecido há 20 anos, não precisa de papel.\' — disse ele, 5 anos antes do processo."',
+    objetivo:'😂 Viralização · Compartilhamento · Engajamento',
+    ideia:'Mini-novela curta. Contrato de arrendamento verbal que virou processo de retomada de terra de 5 anos. Termina com Anderson: "eu não faço milagre, mas faço contrato."',
+    steps:['INÍCIO — Citar a frase clássica + pausa dramática. "Spoiler: eles não são mais conhecidos."','MEIO — Mini narrativa dos 5 anos de processo: testemunhos contraditórios, custos, desgaste.','FIM — "Contrato não desconfia do vizinho. Contrato protege os dois."'],
+    cta:'Marca aqui quem você conhece que ainda faz arrendamento no fio do bigode 😄'},
+  { week:4, n:'20', pilar:'🌾 O Legado — CTA Final', pilarClass:'pa', day:'20',dayLabel:'Sex',
+    title:'Você construiu por gerações. Proteja agora.',
+    gancho:'"Seu pai construiu. Você continuou. O que você está fazendo para garantir mais uma geração?"',
+    objetivo:'🎯 Conversão · Lead direto · Agendamento',
+    ideia:'Vídeo de fechamento do mês. Emoção + CTA direto. Anderson faz arco de encerramento: informação sem ação não salva nada. Convida o produtor para o próximo passo.',
+    steps:['INÍCIO — Pergunta emocional que ativa o legado construído pela família.','MEIO — "Esse mês a gente falou sobre inventário, dívidas, contratos, impostos. Cada um desses temas pode ser o problema que você ainda não sabe que tem."','FIM — CTA claro: "Clica no link da bio e agende uma conversa. Sem compromisso. A primeira orientação é nossa."'],
+    cta:'Link na bio → Agendar conversa gratuita. O legado da sua família merece pelo menos 30 minutos de atenção.'}
+];
+
+// =================== PILARES DATA ===================
+const pilaresData = [
+  { cls:'pa', icon:'🌾', nome:'Pilar A — O Legado', sub:'Blindagem Patrimonial e Sucessão Rural',
+    obj:'Ativar o gatilho do medo de perder o patrimônio construído por gerações. É o pilar mais emocional e de maior urgência.',
+    tipo:'Educativo com carga emocional forte. Histórias reais (sem identificação), dados, cenários "e se".',
+    dor:'"3 meses de inventário podem destruir 3 gerações de trabalho." O medo de que o Estado, os impostos ou a desorganização familiar devore o que levou décadas para ser construído.',
+    tags:['Urgência','Medo/Proteção','Holding Rural','Inventário','Conversão']},
+  { cls:'pb', icon:'🏦', nome:'Pilar B — O Bolso', sub:'Direito Bancário · Dívidas · Crédito Rural',
+    obj:'Posicionar o escritório como aliado contra os abusos bancários. Gera indignação, comentários e salvamentos por ser extremamente útil.',
+    tipo:'Utilidade imediata. "O que você não sabia que tinha direito." Conecta notícias econômicas ao cotidiano jurídico do produtor.',
+    dor:'"O banco é o sócio que mais cobra e menos explica." Risco de perder a terra para o credor por algo que poderia ser evitado com a informação certa.',
+    tags:['Indignação','Alívio','Direito Bancário','Leilão','Dívida Rural','Salvar']},
+  { cls:'pc', icon:'🏢', nome:'Pilar C — Empresa Rural', sub:'Estruturação Empresarial e Fiscal',
+    obj:'Mostrar que a fazenda precisa funcionar como empresa para pagar menos imposto e blindar o patrimônio. Atrai o produtor mais estratégico.',
+    tipo:'Educativo-prático. Listas, comparativos, "você sabia que…". Alto potencial de salvamento.',
+    dor:'"Você está pagando mais imposto do que deveria por não ter uma holding rural." A desorganização custa caro — financeira e juridicamente.',
+    tags:['PJ x CPF','Impostos','Blindagem','Maquinário','Gestão','Autoridade']},
+  { cls:'pd', icon:'📍', nome:'Pilar D — Pé no Barro', sub:'Humanização · Bastidores · Conexão',
+    obj:'Quebrar a frieza do "terno de advogado". Mostrar que o Anderson entende de terra, não só de papel. Cria lealdade e confiança de longo prazo.',
+    tipo:'Casual e direto. Camisa preta/polo. Bastidores, perguntas respondidas, termos do juridiquês explicados com analogias do campo.',
+    dor:'"Advogado fala difícil e não me entende." A conexão humana é o que converte quem já consome conteúdo mas ainda não confia o suficiente.',
+    tags:['Humanização','Bastidores','Empatia','Q&A','Glossário','Confiança']},
+  { cls:'pe', icon:'🎭', nome:'Pilar E — O Tradutor do Campo', sub:'Humor Sutil · Viralização · "Quebra do Terno"',
+    obj:'Viralizar. Alcançar novos públicos através do compartilhamento espontâneo. O humor sutil do agro tem alto potencial de "me identifiquei totalmente".',
+    tipo:'Formato de personagem ou situação cômica — o produtor vs. o juridiquês. Não é scraxado, é inteligente.',
+    dor:'"Esse sou eu / esse é meu pai / meu vizinho." A identificação gera compartilhamento orgânico e traz novos seguidores qualificados.',
+    tags:['Humor','Identificação','Compartilhamento','Viral','Leve','Alcance']}
+];
+
+// =================== ESTRATÉGIA DATA ===================
+const stratData = [
+  { icon:'🔁', titulo:'Alternância de Pilares',
+    texto:'Nunca dois vídeos do mesmo pilar em sequência. Evita fadiga temática e garante que o feed nunca pareça "mais do mesmo".',
+    items:['Seg/Sex: O Legado ou Pé no Barro (abertura e fechamento com carga emocional)','Ter/Qui: O Bolso ou Empresa Rural (utilidade concreta de meio de semana)','Qua/Sex: Tradutor ou Pé no Barro (leveza para quebrar ritmo)']},
+  { icon:'💾', titulo:'Conteúdo Salvável',
+    texto:'A métrica mais valiosa hoje é o salvamento — sinaliza que o conteúdo tem valor utilitário real.',
+    items:['Listas práticas (5 cláusulas, 3 erros, 4 passos)','Glossários jurídicos no formato "tradução"','Checklists de ação imediata','Conteúdo de alerta para rever depois']},
+  { icon:'💬', titulo:'Conteúdo Comentável',
+    texto:'Comentários amplificam o alcance orgânico. CTAs com palavra-chave funcionam como qualificadores de lead.',
+    items:['Perguntas que ativam memória pessoal','Situações familiares de identificação','Polêmicas leves (banco, imposto, cartório)','Q&A explícito solicitando perguntas nos comentários']},
+  { icon:'🚀', titulo:'Conteúdo Compartilhável',
+    texto:'O compartilhamento orgânico indica que o conteúdo tocou em algo real. Três gatilhos principais:',
+    items:['Identificação: "Esse sou eu / meu pai / meu vizinho"','Utilidade para o outro: "Preciso mandar isso pro fulano"','Humor com verdade: O Tradutor do Campo é o pilar de maior potencial de share']},
+  { icon:'📈', titulo:'Funil Implícito',
+    texto:'Os 20 vídeos constroem um funil sem parecer funil:',
+    items:['Topo: Pilar E (Tradutor) + Pilar D (Pé no Barro) → awareness','Meio: Pilar B (Bolso) + Pilar C (Empresa) → educação, confiança','Fundo: Pilar A (Legado) → urgência, emoção, conversão','Fechamento: Vídeo #20 com CTA direto para agendamento']},
+  { icon:'🎯', titulo:'Ganchos de 3 Segundos',
+    texto:'Cada vídeo foi estruturado com gancho no padrão de maior retenção:',
+    items:['Afirmação bombástica: verdade que o público não sabe','Pergunta de identificação: você se reconhece?','Revelação de direito: você tem um direito que não sabia','Situação de dor: você já passou por isso?']}
+];
+
+// =================== RENDER STORIES ===================
+function buildStories() {
+  const nav = document.getElementById('stories-week-nav');
+  const cont = document.getElementById('stories-content');
+  storyWeeks.forEach((wk, wi) => {
+    const btn = document.createElement('button');
+    btn.className = 'wbtn' + (wi===0?' active':'');
+    btn.textContent = wk.label;
+    btn.onclick = () => showStoryWeek(wi);
+    nav.appendChild(btn);
+
+    const wp = document.createElement('div');
+    wp.className = 'wk-panel' + (wi===0?' active':'');
+    wp.id = 'swk-' + wi;
+
+    let html = `<div class="wk-head"><div class="wk-num">0${wi+1}</div><div class="wk-meta"><div class="wk-name">${wk.label} — ${wk.sub.split('·')[1]?.trim()||wk.sub}</div><div class="wk-sub">${wk.sub}</div></div></div>`;
+
+    wk.days.forEach(d => {
+      html += `<div class="day-sec"><div class="day-hd"><div class="day-pill">${d.pill}</div><div class="day-theme">${d.theme}</div><div class="day-rule"></div></div><div class="stories-row">`;
+      d.stories.forEach(s => {
+        const iaHtml = s.ia ? `<span class="ia-badge">${s.ia}</span>` : '';
+        html += `<div class="scard" onclick='openSModal(${JSON.stringify(s)})'>
+          <div class="sbar ${s.bar}"></div>
+          <div class="scard-body">
+            <div class="scard-top">
+              <div class="sday-n">${s.n}</div>
+              <div class="scard-badges">
+                <span class="tbadge ${s.bc}">${s.badge}</span>
+                <span class="fmt-badge">${s.fmt.split(' ')[0]}</span>
+                ${s.ia ? `<span class="ia-badge" style="font-size:7px">${s.ia.split(' ')[0]}</span>` : ''}
+              </div>
+            </div>
+            <div class="scard-title">${s.title}</div>
+            <div class="scard-caption">${s.caption}</div>
+            <div class="scard-foot">
+              <div class="scard-el"><div class="el-dot"></div>${s.els[0].v}</div>
+              <div class="scard-arr">→</div>
+            </div>
+          </div>
+        </div>`;
+      });
+      html += `</div></div>`;
+    });
+    wp.innerHTML = html;
+    cont.appendChild(wp);
+  });
+}
+
+function showStoryWeek(i) {
+  document.querySelectorAll('#stories-week-nav .wbtn').forEach((b,j) => b.classList.toggle('active', i===j));
+  document.querySelectorAll('.wk-panel').forEach((p,j) => p.classList.toggle('active', i===j));
+}
+
+// =================== STORY MODAL ===================
+function openSModal(s) {
+  document.getElementById('m-bar').className = 'm-top ' + s.bar;
+  const badge = document.getElementById('m-badge');
+  badge.className = 'tbadge ' + s.bc;
+  badge.textContent = s.badge;
+  document.getElementById('m-title').textContent = s.title;
+  document.getElementById('m-cap').textContent = s.caption;
+  document.getElementById('m-rot').textContent = s.roteiro;
+
+  const fmtEl = document.getElementById('m-fmt');
+  let fmtHtml = `<div class="m-fmt-pill"><span>${s.fmt.split(' ')[0]}</span><div><strong>Mídia</strong>${s.fmt.replace(/^[^\s]+\s/,'')}</div></div>`;
+  if(s.ia) fmtHtml += `<div class="m-fmt-pill m-fmt-pill-ia"><span>${s.ia.split(' ')[0]}</span><div><strong>Interação</strong>${s.ia.replace(/^[^\s]+\s/,'')}</div></div>`;
+  else fmtHtml += `<div class="m-fmt-pill"><span>⬜</span><div><strong>Interação</strong>Nenhuma</div></div>`;
+  fmtEl.innerHTML = fmtHtml;
+
+  document.getElementById('m-els').innerHTML = s.els.map(e => `<div class="m-item"><div class="m-il">${e.l}</div><div class="m-iv">${e.v}</div></div>`).join('');
+  document.getElementById('m-cta').textContent = s.cta;
+  document.getElementById('smodal').classList.add('open');
+}
+function closeSModal(e) {
+  if(e.target===document.getElementById('smodal')) document.getElementById('smodal').classList.remove('open');
+}
+
+// =================== RENDER FEED ===================
+function buildFeed() {
+  const weeks = [1,2,3,4];
+  let html = '';
+  weeks.forEach(w => {
+    const vids = feedData.filter(v => v.week === w);
+    html += `<div class="week-lbl"><h3>📅 Semana ${w}</h3></div><div class="videos-grid">`;
+    vids.forEach(v => {
+      html += `<div class="vcard" onclick="toggleVCard(this)">
+        <div class="vcard-top ${v.pilarClass}-bg">
+          <div class="vnum ${v.pilarClass}-c">${v.n}</div>
+          <div class="vmeta">
+            <div class="vpilar ${v.pilarClass}-t">${v.pilar}</div>
+            <div class="vtitle">${v.title}</div>
+          </div>
+          <div class="vday"><strong>Dia ${v.day}</strong>${v.dayLabel}</div>
+        </div>
+        <div class="vdiv"></div>
+        <div class="vgancho">${v.gancho}</div>
+        <div class="vdetails">
+          <div class="dlbl">Ideia do Conteúdo</div>
+          <div class="dtext">${v.ideia}</div>
+          <div class="dlbl">Objetivo</div>
+          <div class="dobj" style="margin-bottom:12px">${v.objetivo}</div>
+          <div class="dlbl">Estrutura</div>
+          <ul class="dsteps">${v.steps.map((s,i)=>`<li data-s="0${i+1}">${s}</li>`).join('')}</ul>
+          <div class="dcta">${v.cta}</div>
+        </div>
+        <div class="vhint">▼ Ver estrutura completa</div>
+      </div>`;
+    });
+    html += `</div>`;
+  });
+  document.getElementById('feed-content').innerHTML = html;
+}
+
+function toggleVCard(card) {
+  const was = card.classList.contains('expanded');
+  document.querySelectorAll('.vcard.expanded').forEach(c => {
+    c.classList.remove('expanded');
+    c.querySelector('.vhint').textContent = '▼ Ver estrutura completa';
+  });
+  if(!was) {
+    card.classList.add('expanded');
+    card.querySelector('.vhint').textContent = '▲ Fechar';
+  }
+}
+
+// =================== RENDER PILARES ===================
+function buildPilares() {
+  const el = document.getElementById('pilares-content');
+  el.innerHTML = pilaresData.map(p => `
+    <div class="pcard">
+      <div class="pcard-hd ${p.cls}-hd">
+        <div class="picon ${p.cls}-icon">${p.icon}</div>
+        <div><h3>${p.nome}</h3><p>${p.sub}</p></div>
+      </div>
+      <div class="pcard-body">
+        <p><strong>Objetivo estratégico:</strong> ${p.obj}</p>
+        <p><strong>Tipo de conteúdo:</strong> ${p.tipo}</p>
+        <p><strong>Dor central:</strong> ${p.dor}</p>
+        <div class="ptags">${p.tags.map(t=>`<span class="ptag">${t}</span>`).join('')}</div>
+      </div>
+    </div>`).join('');
+}
+
+// =================== RENDER ESTRATÉGIA ===================
+function buildStrat() {
+  document.getElementById('strat-content').innerHTML = stratData.map(s => `
+    <div class="strat-card">
+      <h3>${s.icon} ${s.titulo}</h3>
+      <p>${s.texto}</p>
+      <ul>${s.items.map(i=>`<li>${i}</li>`).join('')}</ul>
+    </div>`).join('');
+
+  document.getElementById('insight-box').innerHTML = `
+    <h3>🌾 Por que esse conteúdo tem potencial de viralização no nicho Agro</h3>
+    <p>O nicho agro no Instagram/TikTok cresceu de forma acelerada. Produtores rurais são um público <strong>com renda, com dor real e com pouco acesso a informação jurídica de qualidade</strong>. Isso cria um cenário ideal para conteúdo educativo especializado.</p>
+    <p>O diferencial da Queiroz Associados não é "falar de lei" — é <strong>falar da terra, da família e do dinheiro em risco</strong>. Isso ressoa com quem acorda às 5h pensando na safra, não com quem pensa em processo judicial.</p>
+    <p>A combinação de <strong>humor sutil do campo + urgência real + autoridade técnica traduzida</strong> é o triângulo que os perfis jurídicos mais bem-sucedidos do Brasil usam. A Queiroz tem o diferencial de ser especialista no agro — e esse é o maior ativo de posicionamento disponível.</p>`;
+}
+
+// =================== MAIN TABS ===================
+document.querySelectorAll('.mtab').forEach(btn => {
+  btn.addEventListener('click', function() {
+    document.querySelectorAll('.mtab').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+    this.classList.add('active');
+    const tab = this.dataset.tab;
+    document.getElementById('panel-' + tab).classList.add('active');
+    window.scrollTo({top:0,behavior:'smooth'});
+  });
+});
+
+document.addEventListener('keydown', e => {
+  if(e.key==='Escape') document.getElementById('smodal').classList.remove('open');
+});
+
+// =================== INIT ===================
+buildStories();
+buildFeed();
+buildPilares();
+buildStrat();
+</script>
+</body>
+</html>
